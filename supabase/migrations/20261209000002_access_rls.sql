@@ -342,10 +342,7 @@ begin
   if not private.is_admin() then
     raise exception 'forbidden' using errcode = '42501';
   end if;
-  if p_role = 'nanny' then
-    -- Роль выдаётся, но назначить на занятие можно только после проверки (этап 5).
-    null;
-  end if;
+  -- Роль няни выдаётся сразу, но назначить её на занятие можно только после проверки (этап 5).
   insert into public.user_roles (user_id, role, venue_id, granted_by)
   values (p_user_id, p_role, p_venue_id, auth.uid());
   perform private.audit('role.grant', 'users', p_user_id::text, null,
