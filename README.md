@@ -12,17 +12,11 @@ Next.js 16 + Supabase (Postgres, Auth) + Telegram Mini App. Хостинг: Verc
 3. Создать бота у @BotFather. Для теста отдельный бот, для боевой среды другой.
 4. Скопировать `.env.example` в `.env.local` и заполнить. Значения никогда не отправлять в чат и не коммитить.
 5. `pnpm dev`, приложение на http://localhost:3000. Внутри Telegram оно открывается только по https-адресу, поэтому для проверки в Telegram нужен деплой на Vercel.
-6. Подключить вебхук бота (подставить свои значения):
+6. Первый администратор: в `ADMIN_TELEGRAM_ID` указать свой числовой Telegram id и войти через бота или через страницу входа с компьютера. Если админ в базе уже есть, переменная ничего не делает, её можно удалить.
+7. В админке «Настройки» → «Подключить бота». Сервер сам ставит вебхук с секретом, кнопку меню «Расписание» и команды. Там же видно, к какому адресу бот подключён и была ли ошибка. Действие пишется в журнал.
+8. В @BotFather: `/setdomain` с доменом приложения. Нужен только для входа с компьютера через Telegram Login Widget.
 
-   ```bash
-   curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
-     --data-urlencode "url=$APP_BASE_URL/api/telegram/webhook" \
-     --data-urlencode "secret_token=$TELEGRAM_WEBHOOK_SECRET" \
-     --data-urlencode 'allowed_updates=["message","callback_query","my_chat_member"]'
-   ```
-
-7. В @BotFather: `/setmenubutton` с адресом `APP_BASE_URL`, `/setdomain` с доменом приложения (для входа с компьютера).
-8. Первый администратор: в `ADMIN_TELEGRAM_ID` указать свой числовой Telegram id и один раз войти. Если админ в базе уже есть, переменная ничего не делает, её можно удалить.
+`APP_BASE_URL` на Vercel можно не задавать: берётся основной домен проекта (`VERCEL_PROJECT_PRODUCTION_URL`).
 
 ## Проверки
 

@@ -1,16 +1,19 @@
 import { ScreenTitle } from "@/components/ui";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ru } from "@/messages/ru";
+import { BotPanel } from "./bot-panel";
 
 // На этапе 1 только просмотр. Редактирование с записью в журнал готово в базе (update_setting),
 // экран правки появится на этапе 6.
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
+  const flash = (await searchParams).bot;
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("settings").select("key, value, status_note").order("key");
   if (error) throw new Error("settings_load_failed");
   return (
     <div className="max-w-3xl">
       <ScreenTitle>{ru.admin.settings}</ScreenTitle>
+      <BotPanel flash={typeof flash === "string" ? flash : undefined} />
       <table className="w-full border-collapse overflow-hidden rounded-[12px] bg-white text-left">
         <thead className="bg-card">
           <tr>

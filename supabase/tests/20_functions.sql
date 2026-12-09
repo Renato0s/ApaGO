@@ -147,3 +147,28 @@ begin
   end;
   perform tests.logout();
 end $$;
+
+-- Журнал действий админа: мама не может писать, неизвестное действие отклоняется, подключение бота записывается.
+do $$
+declare v_row record;
+begin
+  perform tests.login('00000000-0000-0000-0000-000000000a01');
+  begin
+    perform public.record_admin_event('bot.setup', '{"ok": true}');
+    raise exception 'ПРОВАЛ: мама записала событие админа';
+  exception when insufficient_privilege then null;
+  end;
+  perform tests.logout();
+
+  perform tests.login('00000000-0000-0000-0000-0000000000a1');
+  begin
+    perform public.record_admin_event('anything', null);
+    raise exception 'ПРОВАЛ: принято неизвестное событие';
+  exception when invalid_parameter_value then null;
+  end;
+  perform public.record_admin_event('bot.setup', '{"webhook": true}');
+  perform tests.logout();
+  select * into v_row from public.audit_log order by id desc limit 1;
+  perform tests.assert(v_row.action = 'bot.setup' and v_row.actor_role = 'admin'
+                       and v_row.actor_id = '00000000-0000-0000-0000-0000000000a1', 'подключение бота не попало в журнал');
+end $$;
