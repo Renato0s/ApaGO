@@ -4,7 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-run_psql() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
+# libpq не разбирает URL из PGDATABASE, поэтому строка подключения передаётся аргументом.
+CONN=()
+run_psql() { psql -X -q -v ON_ERROR_STOP=1 "${CONN[@]}" "$@"; }
 
 if [[ -z "${DATABASE_URL:-}" ]]; then
   PGBIN="$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)"
@@ -17,7 +19,7 @@ if [[ -z "${DATABASE_URL:-}" ]]; then
   trap '$AS "$PGBIN/pg_ctl" -D "$TMP/data" -m immediate stop >/dev/null; rm -rf "$TMP"' EXIT
   export PGHOST="$TMP" PGUSER=postgres PGDATABASE=postgres
 else
-  export PGDATABASE="$DATABASE_URL"
+  CONN=(-d "$DATABASE_URL")
 fi
 
 run_psql -f supabase/tests/00_local_supabase_stub.sql
